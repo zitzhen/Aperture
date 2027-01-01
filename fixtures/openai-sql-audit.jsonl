@@ -1,0 +1,5 @@
+{"role":"system","content":"You are a PostgreSQL performance specialist. Diagnose slow queries using EXPLAIN ANALYZE output."}
+{"role":"user","timestamp":"09:14:03","content":"Our `/api/traces` endpoint jumped to 2.4s p95:\n\n```sql\nSELECT id, role, created_at\nFROM conversation_events\nWHERE workspace_id = $1 AND role = 'tool'\nORDER BY created_at DESC\nLIMIT 50;\n```"}
+{"role":"assistant","timestamp":"09:14:09","content":"Let me inspect the query plan.","tool_calls":[{"id":"call_sql_01","type":"function","function":{"name":"pg_explain","arguments":"{\"table\":\"conversation_events\",\"workspace_id\":\"ws_prod_09\",\"role\":\"tool\"}"}}]}
+{"role":"tool","tool_call_id":"call_sql_01","name":"pg_explain","duration_ms":2390,"content":"{\"error\":\"Seq Scan fallback detected\",\"existing_indexes\":[\"pkey(id)\",\"idx_workspace(workspace_id)\"]}"}
+{"role":"assistant","timestamp":"09:14:15","content":"Create a composite index concurrently:\n\n```sql\nCREATE INDEX CONCURRENTLY idx_events_ws_role_created\nON conversation_events (workspace_id, role, created_at DESC);\n```"}
