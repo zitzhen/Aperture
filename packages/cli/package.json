@@ -1,0 +1,22 @@
+{
+  "name": "@aperture/cli",
+  "version": "0.1.0",
+  "description": "CLI tool for converting AI conversation JSON/JSONL logs into standalone reading-first HTML files",
+  "type": "module",
+  "bin": {
+    "aperture": "./dist/index.js"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@aperture/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10"
+  }
+}
